@@ -27,11 +27,13 @@ class ProductRepo:
         if not product_s:
             return None
 
-        product_u = Products.model_validate(product)
-        self.session.add(product_u)
+        product_data = product.model_dump()
+        product_s.sqlmodel_update(product_data)
+
+        self.session.add(product_s)
         self.session.commit()
-        self.session.refresh(product_u)
-        return product_u
+        self.session.refresh(product_s)
+        return product_s
 
     def delete_product(self, product_id: int) -> bool | None:
         product = self.session.get(Products, product_id)

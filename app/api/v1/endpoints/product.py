@@ -8,12 +8,12 @@ router = APIRouter()
 
 @router.get("/", response_model=list[Products])
 async def list_products(prod_repo: ProductRepoDep):
-    return await prod_repo.list_products()
+    return  prod_repo.list_products()
 
 @router.post("/", response_model=Products)
 async def add_product(prod_repo: ProductRepoDep,
                       prod: ProductCreate):
-    product = await prod_repo.create_product(prod)
+    product =  prod_repo.create_product(prod)
 
     if not product:
         raise HTTPException(status_code=404, detail="Product not created")
@@ -23,7 +23,7 @@ async def add_product(prod_repo: ProductRepoDep,
 @router.get("/{product_id}", response_model=Products)
 async def list_produt(prod_repo: ProductRepoDep,
                       product_id: int):
-    product = await prod_repo.list_product(product_id)
+    product =  prod_repo.list_product(product_id)
 
     if not product:
         raise HTTPException(status_code=404, detail="Product not created")
@@ -33,7 +33,7 @@ async def list_produt(prod_repo: ProductRepoDep,
 @router.delete("/{product_id}", status_code=204)
 async def delete_product(prod_repo:ProductRepoDep,
                          product_id: int):
-    product = await prod_repo.delete_product(product_id=product_id)
+    product =  prod_repo.delete_product(product_id=product_id)
 
     if not product:
         raise HTTPException(status_code=404, detail="Product not created")
@@ -66,13 +66,13 @@ async def add_movement(prod_repo: ProductRepoDep,
 @router.get("/{product_id}/movements", response_model=list[ProductsMoviments])
 async def list_movements(prod_repo: ProductRepoDep):
 
-    return await prod_repo.list_movements()
+    return prod_repo.list_movements()
 
 @router.patch("/{product_id}/quantity", response_model=ProductsMoviments)
 async def patch_quantity(prod_repo: ProductRepoDep,
                          product_id: int,
                          qtd: ProductMovimentCreate):
-    product = await prod_repo.patch_qtd(product_id, qtd)
+    product =  prod_repo.patch_qtd(product_id, qtd)
 
     if not product:
         raise HTTPException(status_code=404, detail="Product not created")
