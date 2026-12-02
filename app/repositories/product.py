@@ -1,6 +1,6 @@
 from sqlmodel import Session, select, update
-from app.models.product import Products
-from app.schemas.product import ProductCreate, ProductUpdate
+from app.models.product import Products, ProductsMoviments
+from app.schemas.product import ProductCreate, ProductUpdate, ProductMovimentCreate
 
 class ProductRepo:
     def __init__(self, session: Session):
@@ -53,3 +53,62 @@ class ProductRepo:
         self.session.add(product_u)
         self.session.commit()
         self.session.refresh(product_u)
+
+    def add_product_movement(self, product: ProductMovimentCreate, product_id: int) -> ProductsMoviments | None:
+        product_s = self.session.get(Products, product_id)
+
+        if not product_s:
+            return None
+
+        if product.movement_type == "entry":
+            product_s.stock += product.quantity
+        elif product.movement_type == "exit":
+            if product_s.stock < product.quantity:
+                raise ValueError("Insufficient stock")
+            product_s.stock -= product.quantity
+
+        new_movement = ProductsMoviments(
+            product_id=product_id,
+            **product.model_dump()
+        )
+
+        self.session.add(new_movement)
+        self.session.add(product_s)
+        self.session.commit()
+        self.session.refresh(new_movement)
+
+        return new_movement
+
+    def list_product_movements(self, product_id:int) -> list[ProductsMoviments]:
+        statement = select(ProductsMoviments).where(ProductsMoviments.product_id == product_id)
+
+        return list(self.session.exec(statement).all())
+
+    def patch_qtd(self, product_id: int,  qtd: int) -> Products | None:
+        
+        if qtd < 0:
+                    raise ValueError("Zero value error")
+        
+        product = self.session.get(Products, product_id)
+        if not product:
+            return None
+        
+        dif = qtd - product.stock
+        product.stock = qtd
+
+        self.session.add(product)
+
+        if dif != 0:
+            new_movement = ProductsMoviments(
+                product_id=product_id,
+                movement_type="entry" if dif > 0 else "exit",
+                quantity=abs(dif),
+                reason="Manual stock adjust (PATCH)"
+            )
+            self.session.add(new_movement)
+
+        self.session.commit()
+        self.session.refresh(product)
+        return product
+
+

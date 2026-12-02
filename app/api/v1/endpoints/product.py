@@ -56,25 +56,29 @@ async def update_product(prod_repo:ProductRepoDep,
 async def add_movement(prod_repo: ProductRepoDep,
                        product_id: int,
                        movements: ProductMovimentCreate):
-    product = prod_repo.create_movement(product_id, movements)
+    product = prod_repo.add_product_movement(movements, product_id)
 
     if not product:
-        raise HTTPException(status_code=404, detail="Product not created")
+        raise HTTPException(status_code=404, detail="Movement not created")
 
     return product
 
 @router.get("/{product_id}/movements", response_model=list[ProductsMoviments])
-async def list_movements(prod_repo: ProductRepoDep):
+async def list_movements(prod_repo: ProductRepoDep, product_id: int):
+    
+    return prod_repo.list_product_movements(product_id)
 
-    return prod_repo.list_movements()
-
-@router.patch("/{product_id}/quantity", response_model=ProductsMoviments)
+@router.patch("/{product_id}/quantity", response_model=Products)
 async def patch_quantity(prod_repo: ProductRepoDep,
                          product_id: int,
-                         qtd: ProductMovimentCreate):
-    product =  prod_repo.patch_qtd(product_id, qtd)
+                         stock: int):
+
+    try:
+        product = prod_repo.patch_qtd(product_id, stock)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     if not product:
-        raise HTTPException(status_code=404, detail="Product not created")
+        raise HTTPException(status_code=404, detail="product not found")
 
     return product
